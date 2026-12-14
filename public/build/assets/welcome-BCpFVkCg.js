@@ -1,0 +1,1 @@
+import{i as e,r as t,s as n}from"./wayfinder-C06YUFuf.js";import{g as r}from"./app-DmhWdI1I.js";var i=e(),a=t();function o(){let e=(0,i.c)(1),t;return e[0]===Symbol.for(`react.memo_cache_sentinel`)?(t=(0,a.jsx)(n,{href:r(),children:`Sign in to Airmark`}),e[0]=t):t=e[0],t}export{o as default};
