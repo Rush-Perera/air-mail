@@ -30,6 +30,7 @@ function safeUrl(value: string, link = false) {
 
 function cleanCss(css: string) {
     // No external styles, resources or escaped URL functions. Preserve layout and media queries.
+    css = css.replace(/\/\*[\s\S]*?\*\//g, '');
     return /[\\<>]|@import|url\s*\(|image-set\s*\(|expression\s*\(|\/\*/i.test(css) ? '' : css;
 }
 

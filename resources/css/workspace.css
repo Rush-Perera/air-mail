@@ -176,84 +176,7 @@
 .air .mail-row > span:last-child { grid-template-columns: minmax(0, 1fr); }
 .air .mail-row > span:last-child > span { min-width: 0; overflow: hidden; }
 .air .mail-row small { flex-shrink: 0; }
-.air .mail-editor {
-    min-width: 0;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    overflow: hidden;
-    background: var(--surface);
-}
-.air .mail-editor:focus-within { border-color: #f49b21; box-shadow: 0 0 0 3px #ffbc3130; }
-.air .mail-tools, .air .bulk-switch {
-    display: flex;
-    gap: 3px;
-    flex-wrap: wrap;
-    align-items: center;
-    padding: 6px;
-    background: var(--wash);
-    border-bottom: 1px solid var(--border);
-}
-.air .mail-tools button, .air .mail-color {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 7px;
-    cursor: pointer;
-}
-.air .mail-tools select {
-    width: auto;
-    max-width: 8.5rem;
-    height: 32px;
-    font-size: 13px;
-    padding: 2px 4px;
-    background-color: var(--surface);
-}
-.air .mail-tools button:hover, .air .mail-color:hover,
-.air .mail-tools button[aria-pressed="true"] {
-    background: var(--tint);
-    color: var(--accent-ink);
-}
-.air .mail-color { flex-direction: column; gap: 2px; line-height: 1; }
-.air .mail-tools .mail-color input[type="color"] {
-    margin: 0;
-    height: 8px;
-    width: 19px;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-}
-.air .mail-color input::-webkit-color-swatch-wrapper { padding: 0; }
-.air .mail-color input::-webkit-color-swatch { border: none; border-radius: 3px; }
-.mail-formatted { overflow-wrap: anywhere; white-space: normal; line-height: 1.55; }
-.mail-formatted ol { list-style: decimal; padding-left: 1.6rem; }
-.mail-formatted ul { list-style: disc; padding-left: 1.6rem; }
-.mail-formatted a { color: var(--accent-ink); text-decoration: underline; }
-.mail-formatted b, .mail-formatted strong { font-weight: 700; }
-.mail-formatted p { margin: .35em 0; }
-.mail-formatted.mail-writing {
-    min-height: 11rem;
-    max-height: 42dvh;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    padding: 14px;
-    font-size: 16px;
-    outline: none;
-}
-.mail-writing:empty::before { content: attr(data-placeholder); color: var(--muted-foreground); pointer-events: none; }
-.air .bulk-switch { border: 0; border-radius: 12px; padding: 4px; }
-.air .bulk-switch button { flex: 1; font-size: 13px; font-weight: 600; padding: 10px 4px; border-radius: 9px; }
-.air .bulk-switch button[aria-pressed="true"] { background: var(--tint); color: var(--accent-ink); }
-.air .bulk-pane { overflow-x: hidden; }
-.air .bulk-pane fieldset, .air .bulk-pane label, .air .bulk-pane form { min-width: 0; }
-.air .bulk-pane fieldset[hidden] { display: none; }
-.air .bulk-pane input { max-width: 100%; }
 @media (max-width: 640px) {
-    .air .mail-tools button, .air .mail-color { width: 35px; height: 36px; }
-    .air .mail-tools select { max-width: 7rem; }
-    .air .bulk-pane { padding: 10px; }
-    .air .bulk-pane .panel { padding: 12px; }
     .air[role="dialog"] { max-width: calc(100vw - 16px); padding: 14px; overflow-x: hidden; }
     .air .mail-reader article > div { max-width: 100%; }
 }
@@ -284,8 +207,7 @@
     color: var(--mail-contrast);
 }
 [data-mail-color] .air .primary:hover { box-shadow: 0 0 0 3px var(--tint); }
-[data-mail-color] .air :is(input, textarea, select):focus,
-[data-mail-color] .air .mail-editor:focus-within {
+[data-mail-color] .air :is(input, textarea, select):focus {
     border-color: var(--mail-color);
     box-shadow: 0 0 0 3px var(--tint);
 }

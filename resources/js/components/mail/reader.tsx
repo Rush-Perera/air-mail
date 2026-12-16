@@ -437,7 +437,7 @@ export default function Reader({
                     <div className="my-5 text-[15px] leading-7 wrap-anywhere whitespace-pre-wrap">
                         {!inbound ? (
                             current.body_html ? (
-                                <div className="mail-formatted" dangerouslySetInnerHTML={{ __html: current.body_html }} />
+                                <EmailView key={current.id} preview={{ html: current.body_html, body: current.body, images: {} }} />
                             ) : current.body
                         ) : loaded?.preview?.html ? (
                             <EmailView key={current.id} preview={loaded.preview} />

@@ -52,9 +52,9 @@ const modules = [
     ['sent', 'Sent', Send],
     ['archive', 'Archive', Archive],
     ['trash', 'Trash', Trash2],
-    ['campaigns', 'Bulk mail', UsersRound],
     ['calendar', 'Calendar', CalendarDays],
     ['tasks', 'Tasks', LayoutList],
+    ['campaigns', 'Campaigns', UsersRound],
     ['agents', 'Agents', Bot],
     ['workflows', 'Workflows', Network],
     ['approvals', 'Approvals', CheckCheck],
@@ -71,7 +71,7 @@ const Assistant = lazy(() => import('@/components/mail/assistant'));
 const Flows = lazy(() => import('@/components/mail/flows'));
 
 export default function Dashboard(context: Context) {
-    const { accounts, account, view, counts } = context;
+    const { accounts, account, view, counts, live } = context;
     const user = usePage().props.auth.user;
     const { updateAppearance, resolvedAppearance } = useAppearance();
     const [editor, write] = useState<Editor>();
@@ -215,7 +215,7 @@ export default function Dashboard(context: Context) {
                             <button
                                 aria-current={key === view ? 'page' : undefined}
                                 className="nav-link"
-                                onClick={() => go(key, i <= 7 ? account : 0)}
+                                onClick={() => go(key, i < 7 ? account : 0)}
                             >
                                 <Icon size={17} strokeWidth={1.7} />
                                 {name}
@@ -362,6 +362,7 @@ export default function Dashboard(context: Context) {
                             </label>
                         )}
                         <div className="ml-auto flex items-center gap-2">
+                            {!live && <span className="tag">Simulation</span>}
                             {view === 'inbox' && syncing && (
                                 <small className="hidden text-muted-foreground xl:block">
                                     Last sync · {time(syncing.synced_at)}
