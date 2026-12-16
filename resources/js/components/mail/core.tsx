@@ -33,6 +33,7 @@ export type Row = {
     revision: number;
     subject: string;
     body: string;
+    body_html?: string | null;
     attachments?: string[];
     recipients?: Record<string, string[]>;
     status?: string;

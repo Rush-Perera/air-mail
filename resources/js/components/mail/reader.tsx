@@ -14,11 +14,14 @@ import {
     Trash2,
     Sparkles,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Horizon } from '@/components/airmark';
 import { attachment, markMail, transition } from '@/routes';
-import { errorToast, go, time } from './core';
+import { errorToast, go, post, time } from './core';
 import type { Context, Editor, Row } from './core';
+import type { Preview } from './email-document';
+import EmailView from './email-view';
+
 function initials(text: string) {
     return text
         .split(/[ .@]/)
@@ -42,7 +45,37 @@ export default function Reader({
     const { rows, view, account, q } = c;
     const list = rows?.data ?? [];
     const inbound = ['inbox', 'archive', 'trash', 'starred'].includes(view);
-    const current = list.find((x) => x.id === chosen) ?? list[0];
+    const item = list.find((x) => x.id === chosen) ?? list[0];
+    const [wide, setWide] = useState(() => window.matchMedia('(min-width: 64rem)').matches);
+    const [body, setBody] = useState<{ id: number; preview?: Preview; error?: string }>();
+    const [attempt, retry] = useState(0);
+    const bodyId = inbound && item && (chosen || wide) ? item.id : null;
+    useEffect(() => {
+        const screen = window.matchMedia('(min-width: 64rem)');
+        const update = () => setWide(screen.matches);
+        screen.addEventListener('change', update);
+        return () => screen.removeEventListener('change', update);
+    }, []);
+    useEffect(() => {
+        if (!bodyId) return;
+        let active = true;
+        const delay = window.setTimeout(() => {
+            const data = new FormData();
+            data.set('_method', 'PATCH');
+            data.set('action', 'preview');
+            data.set('rich', '1');
+            post<Preview>(markMail(bodyId).url, data)
+                .then(result => {
+                    if (active) setBody({id: bodyId, preview: result});
+                })
+                .catch(() => {
+                    if (active) setBody({id: bodyId, error: 'Could not open this message. Check your connection or refresh this mailbox.'});
+                });
+        }, 80);
+        return () => { active = false; window.clearTimeout(delay); };
+    }, [bodyId, attempt]);
+    const loaded = inbound && item && body?.id === item.id ? body : undefined;
+    const current = loaded?.preview ? { ...item, body: loaded.preview.body } : item;
     if (!current)
         return (
             <div className="m-auto flex max-w-sm flex-col items-center gap-3 p-6 text-center">
@@ -102,7 +135,15 @@ export default function Reader({
     }
     function open(row: Row) {
         select(row.id);
-        if (inbound && (row.unread || row.body === null)) act(row, 'read');
+        if (row.id !== item?.id) setBody(undefined);
+        if (inbound && row.unread) {
+            if (c.filter === 'unread') {
+                const data = new FormData();
+                data.set('_method', 'PATCH');
+                data.set('action', 'seen');
+                void post(markMail(row.id).url, data).catch(() => errorToast({read: 'Could not mark as read.'}));
+            } else act(row, 'seen');
+        }
     }
     function respond(mode: string) {
         const all = current.copies
@@ -143,11 +184,11 @@ export default function Reader({
               )
             : [];
     return (
-        <div className="flex min-h-0 flex-1">
+        <div className="mail-reader flex min-h-0 min-w-0 flex-1">
             <div
                 className={
                     (chosen ? 'hidden ' : 'flex ') +
-                    'w-full shrink-0 flex-col border-r lg:flex lg:w-[36%] lg:max-w-[420px] lg:min-w-[310px]'
+                    'mail-sidebar w-full min-w-0 shrink-0 flex-col border-r lg:flex lg:w-[36%] lg:max-w-[420px] lg:min-w-[310px]'
                 }
             >
                 <div className="flex items-center justify-between border-b px-5 py-3 text-xs text-muted-foreground">
@@ -167,7 +208,7 @@ export default function Reader({
                         </select>
                     )}
                 </div>
-                <div className="flex-1 overflow-y-auto p-2">
+                <div className="mail-list min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-2">
                     {list.map((r, i) => (
                         <button
                             key={r.id}
@@ -186,7 +227,7 @@ export default function Reader({
                                         {title(r)}
                                     </strong>
                                     {!!r.unread && (
-                                        <span className="size-2 shrink-0 rounded-full bg-teal-600" />
+                                        <span className="size-2 shrink-0 rounded-full bg-[var(--accent-ink)]" />
                                     )}
                                     <small className="ml-auto text-[11px] whitespace-nowrap text-muted-foreground">
                                         {r.local?.replace('T', ' ').slice(5) ??
@@ -206,7 +247,7 @@ export default function Reader({
                                 </span>
                                 <span className="truncate text-[13px] text-muted-foreground">
                                     {r.status ? (
-                                        <span className="tag">{r.status}</span>
+                                        r.status === 'simulated' ? 'Not sent' : <span className="tag">{r.status}</span>
                                     ) : (
                                         r.body || r.sender
                                     )}
@@ -348,7 +389,7 @@ export default function Reader({
                         </>
                     )}
                 </div>
-                <div className="overflow-y-auto p-6 xl:p-10">
+                <div className="min-w-0 overflow-y-auto p-4 sm:p-6 xl:p-10">
                     <h2 className="mb-6 text-2xl leading-tight font-semibold tracking-tight wrap-anywhere">
                         {current.subject || '(No subject)'}
                     </h2>
@@ -373,10 +414,10 @@ export default function Reader({
                     </div>
                     {current.status ? (
                         <div className="panel mb-5 text-sm">
-                            <span className="tag">{current.status}</span>{' '}
+                            {current.status === 'simulated' ? 'Not sent' : <span className="tag">{current.status}</span>}{' '}
                             {current.local?.replace('T', ' ')}{' '}
                             {current.local && current.timezone}{' '}
-                            {current.sandbox && '· Simulation'}
+                            {current.sandbox && current.status !== 'simulated' && current.status !== 'draft' && ' · Delivery disabled'}
                             <p>{current.detail}</p>
                             {(['cc', 'bcc'] as const).map((k) =>
                                 current.recipients?.[k]?.length ? (
@@ -394,17 +435,26 @@ export default function Reader({
                         </small>
                     )}
                     <div className="my-5 text-[15px] leading-7 wrap-anywhere whitespace-pre-wrap">
-                        {current.body ??
-                            (inbound ? (
-                                <button
-                                    className="primary"
-                                    onClick={() => open(current)}
-                                >
-                                    Load message
-                                </button>
-                            ) : (
-                                ''
-                            ))}
+                        {!inbound ? (
+                            current.body_html ? (
+                                <div className="mail-formatted" dangerouslySetInnerHTML={{ __html: current.body_html }} />
+                            ) : current.body
+                        ) : loaded?.preview?.html ? (
+                            <EmailView key={current.id} preview={loaded.preview} />
+                        ) : loaded?.preview ? loaded.preview.body : (
+                            <>
+                                {loaded?.error ? (
+                                    <div className="mb-3 flex items-center justify-between gap-2 text-sm" role="alert">
+                                        <span>{current.body ? 'Showing saved text. The original could not be loaded.' : loaded.error}</span>
+                                        <button className="soft" onClick={() => {
+                                            setBody(undefined);
+                                            retry(n => n + 1);
+                                        }}>Retry</button>
+                                    </div>
+                                ) : <span role="status" className="mb-2 block text-sm text-muted-foreground">Opening message…</span>}
+                                {current.body}
+                            </>
+                        )}
                     </div>
                     {!!related.length && (
                         <section className="my-4 border-t pt-4">
