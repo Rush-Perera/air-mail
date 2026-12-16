@@ -40,6 +40,7 @@ import Composer from '@/components/mail/composer';
 import { errorToast, go, Modal, time } from '@/components/mail/core';
 import type { Context, Editor, Row } from '@/components/mail/core';
 import Reader from '@/components/mail/reader';
+import ThemePicker from '@/components/mail/theme-picker';
 import { useAppearance } from '@/hooks/use-appearance';
 import { logout, syncMail } from '@/routes';
 
@@ -306,6 +307,7 @@ export default function Dashboard(context: Context) {
                         <Command size={15} />
                         <span className="hidden sm:inline">K</span>
                     </button>
+                    <ThemePicker />
                     <button
                         aria-label="Change theme"
                         className="icon"
@@ -409,6 +411,7 @@ export default function Dashboard(context: Context) {
                             <Flows context={context} />
                         ) : (
                             <Reader
+                                key={[view, account, context.q, context.filter, context.rows?.current_page].join(':')}
                                 context={context}
                                 write={compose}
                                 connect={() => connect(true)}

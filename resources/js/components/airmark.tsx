@@ -8,11 +8,11 @@ export function Brand() {
                 fill="none"
                 aria-hidden
             >
-                <rect width="32" height="32" rx="10" fill="#127468" />
-                <path d="m5 16 22-10-7 21-5-8 7-9-10 8z" fill="white" />
-                <path fill="#8ae7c1" d="M12 18v7l3-6 7-9z" />
+                <rect width="32" height="32" rx="10" fill="var(--mail-brand, #e67309)" />
+                <path d="m5 16 22-10-7 21-5-8 7-9-10 8z" fill="var(--mail-brand-ink, white)" />
+                <path fill="var(--mail-fold, #ffda63)" d="M12 18v7l3-6 7-9z" />
             </svg>
-            Airmark
+            Air Mail
         </span>
     );
 }
@@ -27,15 +27,15 @@ export function Horizon() {
         >
             <defs>
                 <linearGradient id="sky" x2="0" y2="1">
-                    <stop stopColor="#75c6c8" />
-                    <stop offset=".43" stopColor="#c9e3d5" />
+                    <stop stopColor="#ffb83e" />
+                    <stop offset=".43" stopColor="#ffdf92" />
                     <stop offset=".65" stopColor="#ffeac9" />
                     <stop offset=".95" stopColor="#ffae89" />
                 </linearGradient>
                 <linearGradient id="sea" x2=".15" y2="1">
                     <stop stopColor="#fce2b5" />
-                    <stop offset=".42" stopColor="#85b5a9" />
-                    <stop offset="1" stopColor="#1a6566" />
+                    <stop offset=".42" stopColor="#f8a54c" />
+                    <stop offset="1" stopColor="#bc531a" />
                 </linearGradient>
                 <filter id="paper">
                     <feTurbulence
@@ -47,7 +47,7 @@ export function Horizon() {
                 </filter>
                 <linearGradient id="wing" x2="1" y2="1">
                     <stop stopColor="#fff" />
-                    <stop offset="1" stopColor="#deeae4" />
+                    <stop offset="1" stopColor="#ffebbb" />
                 </linearGradient>
             </defs>
             <path fill="url(#sky)" d="M0 0h680v880H0z" />
@@ -68,22 +68,22 @@ export function Horizon() {
                 opacity=".7"
             />
             <path
-                fill="#548988"
+                fill="#dc7522"
                 d="M0 540l52 32 77 12 60 21 133 28-322 8zm680-50-103 72-29 32-69 29 201 6z"
             />
             <path
-                fill="#286668"
+                fill="#b8561c"
                 d="M680 550l-75 49-18 34-83 21-20 9 196 3zM0 599l137 46 52 38 115 31-304 12z"
             />
             <path
-                fill="#11474c"
+                fill="#7e3c21"
                 d="M0 658q92 30 200 92l126 27 199-37 155-88v228H0z"
             />
             <path
-                fill="#092f37"
+                fill="#432619"
                 d="M680 700 530 741l-76 37-144 16L0 725v155h680z"
             />
-            <g fill="#092f37">
+            <g fill="#432619">
                 {Array.from({ length: 85 }, (_, i) => {
                     const x = i * 8;
                     const y = 739 + 65 * Math.sin(x / 194);
@@ -99,15 +99,15 @@ export function Horizon() {
             <path
                 d="M-10 463C212 483 311 312 215 322S149 489 380 324"
                 fill="none"
-                stroke="#226460"
+                stroke="#974315"
                 strokeDasharray="6 8"
                 strokeWidth="2"
                 strokeLinecap="round"
             />
             <g className="paper-flight">
                 <path fill="#fffdf4" d="m267 302 268-90-174 119z" />
-                <path fill="#6b9c9a" d="m361 331 174-119-157 166z" />
-                <path fill="#275c61" d="m378 378 17-36 140-130z" />
+                <path fill="#efaa48" d="m361 331 174-119-157 166z" />
+                <path fill="#9a4013" d="m378 378 17-36 140-130z" />
                 <path fill="url(#wing)" d="m381 327 154-115-59 164z" />
             </g>
             <path opacity=".19" filter="url(#paper)" d="M0 0h680v880H0z" />
